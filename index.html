@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#075e54" />
+  <meta name="description" content="F-Whatsapp — Full-Stack WhatsApp Clone" />
+  <title>F-Whatsapp</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="F-WhatsApp" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%2325d366' rx='40'/%3E%3Cpath fill='white' d='M96 36a60 60 0 00-52 90L36 156l32-8a60 60 0 1028-112z'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <!-- Apple PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body>
+  <!-- ============ LOADING SCREEN ============ -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-logo">
+      <svg viewBox="0 0 192 192" width="96" height="96"><rect width="192" height="192" rx="40" fill="#25d366"/><path fill="#fff" d="M96 40a56 56 0 00-48 84L40 152l30-8a56 56 0 1026-104zm-32 50a8 8 0 1116 0 8 8 0 01-16 0zm24 0a8 8 0 1116 0 8 8 0 01-16 0z"/></svg>
+    </div>
+    <div class="loading-text">F-Whatsapp</div>
+    <div class="loading-spinner"></div>
+  </div>
+
+  <!-- ============ AUTH SCREEN (OTP) ============ -->
+  <div id="auth-screen" class="auth-screen hidden">
+    <div class="auth-top-bar"></div>
+    <div class="auth-body">
+      <div class="auth-logo">
+        <svg viewBox="0 0 192 192" width="80" height="80"><rect width="192" height="192" rx="40" fill="#25d366"/><path fill="#fff" d="M96 36a60 60 0 00-52 90L36 156l32-8a60 60 0 1028-112z"/></svg>
+      </div>
+      <h1 class="auth-title">F-Whatsapp</h1>
+
+      <!-- Step 1: Phone -->
+      <div id="phone-step" class="auth-step">
+        <p class="auth-subtitle">Verify your phone number to get started</p>
+        <div class="phone-input-group">
+          <select id="country-code" class="country-code">
+            <option value="234" data-flag="🇳🇬">🇳🇬 +234</option>
+            <option value="1" data-flag="🇺🇸">🇺🇸 +1</option>
+            <option value="44" data-flag="🇬🇧">🇬🇧 +44</option>
+            <option value="233" data-flag="🇬🇭">🇬🇭 +233</option>
+            <option value="254" data-flag="🇰🇪">🇰🇪 +254</option>
+            <option value="27" data-flag="🇿🇦">🇿🇦 +27</option>
+            <option value="91" data-flag="🇮🇳">🇮🇳 +91</option>
+          </select>
+          <input type="tel" id="phone-input" class="phone-input" placeholder="801 234 5678" inputmode="numeric" />
+        </div>
+        <button id="send-otp-btn" class="primary-btn">Send OTP</button>
+        <p class="auth-note">By continuing you agree to receive an SMS verification code. Carrier SMS rates may apply.</p>
+      </div>
+
+      <!-- Step 2: OTP -->
+      <div id="otp-step" class="auth-step hidden">
+        <p class="auth-subtitle">Enter the 6-digit code sent to</p>
+        <p id="otp-phone-display" class="otp-phone-display">+234 •••</p>
+        <input type="text" id="otp-input" class="otp-input" placeholder="• • • • • •" maxlength="6" inputmode="numeric" />
+        <div id="demo-code-display" class="demo-code hidden"></div>
+        <button id="verify-otp-btn" class="primary-btn">Verify</button>
+        <div class="otp-actions">
+          <button id="resend-otp-btn" class="link-btn">Resend code</button>
+          <button id="change-phone-btn" class="link-btn">Change number</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Profile -->
+      <div id="profile-step" class="auth-step hidden">
+        <p class="auth-subtitle">Set up your profile</p>
+        <div class="profile-avatar-picker">
+          <div id="setup-avatar" class="setup-avatar">
+            <svg viewBox="0 0 24 24" width="40" height="40" fill="#fff"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6z"/></svg>
+            <div class="avatar-camera"><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M9 3l-1.5 2H4a2 2 0 00-2 2v11a2 2 0 002 2h16a2 2 0 002-2V7a2 2 0 00-2-2h-3.5L15 3H9z"/></svg></div>
+          </div>
+          <input type="file" id="setup-avatar-input" accept="image/*" hidden />
+        </div>
+        <input type="text" id="setup-username" class="text-input" placeholder="Your name" maxlength="40" />
+        <textarea id="setup-bio" class="text-input bio-input" placeholder="Add a few words about yourself" maxlength="139"></textarea>
+        <button id="finish-setup-btn" class="primary-btn">Start Messaging</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MAIN APP ============ -->
+  <div id="app" class="app hidden">
+    <!-- ===== SIDEBAR (chat list) ===== -->
+    <aside id="sidebar" class="sidebar">
+      <header class="sidebar-header">
+        <h1 class="app-title">F-Whatsapp</h1>
+        <div class="sidebar-header-actions">
+          <button id="new-chat-header-btn" class="icon-btn" title="New chat"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button>
+          <button id="settings-header-btn" class="icon-btn" title="Menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+        </div>
+      </header>
+
+      <!-- Desktop-only top nav (mobile uses bottom nav instead) -->
+      <nav id="desktop-nav" class="desktop-nav">
+        <button class="dnav-item active" data-tab="chats">Chats</button>
+        <button class="dnav-item" data-tab="status">Status</button>
+        <button class="dnav-item" data-tab="calls">Calls</button>
+        <button class="dnav-item" data-tab="settings">Settings</button>
+      </nav>
+
+      <div class="sidebar-search">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 10-.7.7l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"/></svg>
+          <input type="text" id="chat-search" placeholder="Search or start a new chat" />
+        </div>
+      </div>
+
+      <div class="sidebar-filter">
+        <button class="filter-tab active" data-filter="all">All</button>
+        <button class="filter-tab" data-filter="unread">Unread</button>
+        <button class="filter-tab" data-filter="groups">Groups</button>
+      </div>
+
+      <div id="chat-list" class="chat-list">
+        <div class="chat-list-empty">No chats yet. Tap the pencil to start chatting.</div>
+      </div>
+
+      <div class="desktop-side-icons">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" title="Status"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" title="Communities"><path d="M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-6l-4 4z"/></svg>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" title="Channels"><path d="M2 4h16v2H2zM2 8h16v2H2zM2 12h12v2H2z"/></svg>
+      </div>
+    </aside>
+
+    <!-- ===== CHAT AREA ===== -->
+    <main id="chat-area" class="chat-area">
+      <div id="chat-empty" class="chat-empty">
+        <svg viewBox="0 0 24 24" width="120" height="120" fill="#dadfe1"><path d="M12 2a10 10 0 00-8.6 15l-1.2 4.4 4.5-1.2A10 10 0 1012 2zm0 2a8 8 0 11-4 14.9l-.4-.2-2.3.6.6-2.2-.2-.4A8 8 0 0112 4z"/></svg>
+        <h2>F-Whatsapp Web</h2>
+        <p>Select a chat to start messaging. Real-time, end-to-end across all your devices.</p>
+        <div class="chat-empty-footer"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 1L3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5l-9-4z"/></svg> End-to-end encrypted</div>
+      </div>
+
+      <div id="chat-active" class="chat-active hidden">
+        <!-- Chat header -->
+        <header class="chat-header">
+          <button id="back-to-list" class="icon-btn back-btn"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+          <div id="chat-header-info" class="chat-header-info">
+            <img id="chat-header-avatar" class="chat-header-avatar" src="" alt="" />
+            <div class="chat-header-meta">
+              <div id="chat-header-name" class="chat-header-name"></div>
+              <div id="chat-header-status" class="chat-header-status"></div>
+            </div>
+          </div>
+          <div class="chat-header-actions">
+            <button id="call-voice-btn" class="icon-btn" title="Voice call"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6.6 10.8a15.5 15.5 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11.4 11.4 0 00.6 3.6 1 1 0 01-.25 1l-2.25 2.2z"/></svg></button>
+            <button id="call-video-btn" class="icon-btn" title="Video call"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M17 10.5V7a2 2 0 00-2-2H4a2 2 0 00-2 2v10a2 2 0 002 2h11a2 2 0 002-2v-3.5l4 4v-11l-4 4z"/></svg></button>
+            <button id="chat-menu-btn" class="icon-btn" title="Menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+          </div>
+          <!-- Chat dropdown menu -->
+          <div id="chat-dropdown" class="dropdown-menu hidden">
+            <button class="dropdown-item" data-action="view-contact">View contact</button>
+            <button class="dropdown-item" data-action="media">Media, links, and docs</button>
+            <button class="dropdown-item" data-action="search-chat">Search</button>
+            <button class="dropdown-item" data-action="mute">Mute notifications</button>
+            <button class="dropdown-item" data-action="disappear">Disappearing messages</button>
+            <button class="dropdown-item" data-action="wallpaper">Wallpaper</button>
+            <button class="dropdown-item" id="chat-dropdown-pin">Pin chat</button>
+            <button class="dropdown-item" data-action="lock">Lock chat</button>
+            <button class="dropdown-item" data-action="clear">Clear chat</button>
+            <button class="dropdown-item danger" id="chat-dropdown-delete">Delete chat</button>
+          </div>
+        </header>
+
+        <!-- Messages -->
+        <div id="chat-messages" class="chat-messages">
+          <div class="encryption-notice"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 1L3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5l-9-4z"/></svg> Messages are end-to-end encrypted. No one outside this chat can read them.</div>
+        </div>
+
+        <!-- Reply preview bar -->
+        <div id="reply-preview" class="reply-preview hidden">
+          <div class="reply-preview-bar">
+            <div class="reply-preview-icon" id="reply-preview-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg></div>
+            <div class="reply-preview-content"><span id="reply-preview-name"></span><span id="reply-preview-text"></span></div>
+            <button id="reply-cancel" class="icon-btn"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
+          </div>
+        </div>
+
+        <!-- Message input -->
+        <footer class="chat-footer">
+          <button id="emoji-btn" class="icon-btn" title="Emoji"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zM8.5 11a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm7 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm-3.5 7a5 5 0 01-4.6-3h9.2a5 5 0 01-4.6 3z"/></svg></button>
+          <button id="attach-btn" class="icon-btn" title="Attach"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M16.5 6v11.5a4 4 0 11-8 0V5a2.5 2.5 0 015 0v10.5a1 1 0 11-2 0V6H10v9.5a2.5 2.5 0 005 0V5a4 4 0 10-8 0v12.5a5.5 5.5 0 1011 0V6h-1.5z"/></svg></button>
+
+          <!-- Attach popover -->
+          <div id="attach-popover" class="attach-popover hidden">
+            <button class="attach-item" data-type="photo"><span class="attach-icon photo">📷</span> Photos &amp; videos</button>
+            <button class="attach-item" data-type="camera"><span class="attach-icon camera">📸</span> Camera</button>
+            <button class="attach-item" data-type="document"><span class="attach-icon doc">📄</span> Document</button>
+            <button class="attach-item" data-type="audio"><span class="attach-icon audio">🎵</span> Audio</button>
+          </div>
+
+          <div class="message-input-wrap">
+            <input type="text" id="message-input" class="message-input" placeholder="Type a message" autocomplete="off" />
+          </div>
+          <button id="mic-btn" class="icon-btn mic-btn" title="Record voice message"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 14a3 3 0 003-3V5a3 3 0 00-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.9V21h2v-3.1A7 7 0 0019 11h-2z"/></svg></button>
+          <button id="send-btn" class="icon-btn send-btn hidden" title="Send"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============ STATUS PAGE (mobile full page / desktop side panel) ============ -->
+  <section id="status-page" class="page status-page hidden">
+    <header class="page-header">
+      <button class="icon-btn page-back"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+      <h2>Status</h2>
+      <div class="page-header-actions">
+        <button id="text-status-btn" class="icon-btn"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button>
+        <button id="photo-status-btn" class="icon-btn"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="12" r="4"/><path d="M9 3l-1.5 2H4a2 2 0 00-2 2v11a2 2 0 002 2h16a2 2 0 002-2V7a2 2 0 00-2-2h-3.5L15 3H9z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+      </div>
+    </header>
+    <div id="status-page-list" class="status-page-list"></div>
+  </section>
+
+  <!-- ============ CALLS PAGE ============ -->
+  <section id="calls-page" class="page calls-page hidden">
+    <header class="page-header">
+      <button class="icon-btn page-back"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+      <h2>Calls</h2>
+      <div class="page-header-actions">
+        <button id="new-call-btn" class="icon-btn"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6.6 10.8a15.5 15.5 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11.4 11.4 0 00.6 3.6 1 1 0 01-.25 1l-2.25 2.2z"/></svg></button>
+      </div>
+    </header>
+    <div id="call-list" class="call-list"><div class="chat-list-empty">No recent calls.</div></div>
+  </section>
+
+  <!-- ============ SETTINGS PAGE (mobile) / SIDE PANEL (desktop) ============ -->
+  <section id="settings-page" class="page settings-page hidden">
+    <header class="page-header">
+      <button class="icon-btn page-back"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+      <h2>Settings</h2>
+    </header>
+    <div class="settings-profile">
+      <img id="settings-avatar" class="settings-avatar" src="" alt="" />
+      <div class="settings-profile-meta">
+        <div id="settings-username" class="settings-username"></div>
+        <div id="settings-phone" class="settings-phone"></div>
+        <div id="settings-bio" class="settings-bio"></div>
+      </div>
+    </div>
+    <div class="settings-list">
+      <button class="settings-item" data-open="edit-profile"><span class="settings-icon">👤</span> Edit Profile</button>
+      <button class="settings-item" data-open="privacy"><span class="settings-icon">🔒</span> Privacy</button>
+      <button class="settings-item" data-open="notifications"><span class="settings-icon">🔔</span> Notifications</button>
+      <button class="settings-item" data-open="wallpaper"><span class="settings-icon">🖼️</span> Wallpaper</button>
+      <div class="settings-item toggle-item"><span class="settings-icon">🌙</span> Dark Mode <label class="switch"><input type="checkbox" id="dark-mode-toggle" /><span class="slider"></span></label></div>
+      <button class="settings-item" data-open="chat-lock"><span class="settings-icon">🔐</span> Chat Lock</button>
+      <button class="settings-item" data-open="help"><span class="settings-icon">❓</span> Help</button>
+      <button class="settings-item" data-open="starred"><span class="settings-icon">⭐</span> Starred Messages</button>
+      <button class="settings-item danger" id="logout-btn"><span class="settings-icon">🚪</span> Log Out</button>
+    </div>
+    <div class="settings-version">F-Whatsapp v1.0.0 • Lagos, NG</div>
+  </section>
+
+  <!-- ============ NEW CHAT / CONTACT LIST MODAL ============ -->
+  <div id="new-chat-modal" class="modal hidden">
+    <div class="modal-content">
+      <header class="modal-header">
+        <button class="icon-btn modal-close"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
+        <h2>New chat</h2>
+        <div class="modal-header-actions">
+          <button id="add-contact-btn" class="icon-btn" title="Add new contact"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M15 12a4 4 0 100-8 4 4 0 000 8zm-8 1a3 3 0 100-6 3 3 0 000 6zm0 1.5c-2.5 0-7 1.2-7 3.5V20h8c0-2.3 4.5-3.5 7-3.5-.6-2.3-5.1-3-8-3zm8 0c-.5 0-1.1 0-1.7.1 1.2.9 1.7 2 1.7 3.4v3h8v-2.5c0-2.3-4.5-4-8-4z"/><path d="M18.5 6.5v-3h-2v3h-3v2h3v3h2v-3h3v-2z"/></svg></button>
+          <button id="new-group-btn" class="icon-btn" title="New group"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M16 11a4 4 0 100-8 4 4 0 000 8zm-8 0a3 3 0 100-6 3 3 0 000 6zm0 2c-2.7 0-8 1.3-8 4v3h9v-3c0-1 .4-1.9 1-2.6A12 12 0 008 13zm8 0c-.6 0-1.3 0-2 .2A5 5 0 0115 17v3h9v-3c0-2.7-5.3-4-8-4z"/></svg></button>
+        </div>
+      </header>
+      <div class="modal-search"><div class="search-box"><input type="text" id="new-chat-search" placeholder="Search contacts" /></div></div>
+      <div id="contact-list" class="contact-list"><div class="chat-list-empty">No contacts yet. Share your number with friends!</div></div>
+      <div class="new-chat-actions">
+        <button class="link-btn" id="invite-friend-btn">Invite a friend</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ GROUP CREATION MODAL ============ -->
+  <div id="group-modal" class="modal hidden">
+    <div class="modal-content">
+      <header class="modal-header">
+        <button class="icon-btn modal-close"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
+        <h2>New group</h2>
+      </header>
+      <div class="group-setup">
+        <div class="group-icon-picker">
+          <div id="group-icon" class="group-icon"><svg viewBox="0 0 24 24" width="40" height="40" fill="#fff"><path d="M16 11a4 4 0 100-8 4 4 0 000 8zm-8 0a3 3 0 100-6 3 3 0 000 6zm0 2c-2.7 0-8 1.3-8 4v3h9v-3c0-1 .4-1.9 1-2.6A12 12 0 008 13zm8 0c-.6 0-1.3 0-2 .2A5 5 0 0115 17v3h9v-3c0-2.7-5.3-4-8-4z"/></svg></div>
+          <input type="file" id="group-icon-input" accept="image/*" hidden />
+        </div>
+        <input type="text" id="group-name-input" class="text-input" placeholder="Group subject" maxlength="100" />
+        <textarea id="group-desc-input" class="text-input bio-input" placeholder="Add group description (optional)" maxlength="500"></textarea>
+      </div>
+      <div class="modal-subtitle">Add members</div>
+      <div id="group-member-list" class="contact-list"></div>
+      <div class="modal-footer">
+        <button id="create-group-btn" class="primary-btn" disabled>Create group</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ STATUS VIEWER ============ -->
+  <div id="status-viewer" class="status-viewer hidden">
+    <div class="status-viewer-bars" id="status-viewer-bars"></div>
+    <div class="status-viewer-top">
+      <img id="status-viewer-avatar" class="status-viewer-avatar" src="" alt="" />
+      <div class="status-viewer-info">
+        <div id="status-viewer-name" class="status-viewer-name"></div>
+        <div id="status-viewer-time" class="status-viewer-time"></div>
+      </div>
+      <button id="status-viewer-close" class="icon-btn"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
+    </div>
+    <div id="status-viewer-content" class="status-viewer-content"></div>
+    <div class="status-viewer-reply-bar" id="status-viewer-reply-bar">
+      <input type="text" id="status-reply-input" class="status-reply-input" placeholder="Reply to status..." />
+      <button class="status-reaction-btn" data-emoji="❤️">❤️</button>
+      <button class="status-send-btn" id="status-send-btn" title="Send reply">➤</button>
+    </div>
+    <!-- Shown when viewing your OWN status: viewers, reactions, replies, delete -->
+    <div id="status-viewer-info" class="status-viewer-info hidden"></div>
+  </div>
+
+  <!-- ============ STATUS COMPOSE ============ -->
+  <div id="status-compose" class="status-compose hidden">
+    <textarea id="status-text-input" class="status-text-input" placeholder="Type a status" maxlength="200"></textarea>
+    <div class="status-color-picker" id="status-color-picker"></div>
+    <div class="status-compose-footer">
+      <button id="status-compose-close" class="icon-btn"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
+      <button id="status-compose-send" class="icon-btn"><svg viewBox="0 0 24 24" width="28" height="28" fill="#fff"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button>
+    </div>
+  </div>
+
+  <!-- ============ CALL SCREENS ============ -->
+  <div id="call-screen" class="call-screen hidden">
+    <div id="call-bg" class="call-bg"></div>
+    <div class="call-screen-content">
+      <img id="call-avatar" class="call-avatar" src="" alt="" />
+      <div id="call-name" class="call-name"></div>
+      <div id="call-status-text" class="call-status-text"></div>
+      <div id="call-timer" class="call-timer hidden">00:00</div>
+
+      <div id="call-video-container" class="call-video-container hidden">
+        <video id="call-remote-video" class="call-remote-video" autoplay playsinline></video>
+        <video id="call-local-video" class="call-local-video" autoplay playsinline muted></video>
+      </div>
+
+      <div id="call-controls" class="call-controls">
+        <button id="call-mute" class="call-control-btn" title="Mute"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M12 14a3 3 0 003-3V5a3 3 0 00-6 0v6a3 3 0 003 3z"/></svg></button>
+        <button id="call-speaker" class="call-control-btn" title="Speaker"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M3 9v6h4l5 5V4L7 9H3z"/></svg></button>
+        <button id="call-camera-toggle" class="call-control-btn" title="Camera"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M17 10.5V7a2 2 0 00-2-2H4a2 2 0 00-2 2v10a2 2 0 002 2h11a2 2 0 002-2v-3.5l4 4v-11l-4 4z"/></svg></button>
+        <button id="call-switch-cam" class="call-control-btn" title="Flip camera"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M20 4h-3.2L15 2H9L7.2 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm-8 12a5 5 0 110-10 5 5 0 010 10z"/></svg></button>
+        <button id="call-end" class="call-control-btn end-call" title="End"><svg viewBox="0 0 24 24" width="28" height="28" fill="#fff"><path d="M12 9c-1.6 0-3.1.3-4.5.8v3a1 1 0 01-.7 1l-2 1a1 1 0 01-1.2-.2l-1.5-1.5a1 1 0 010-1.4A13 13 0 0112 8a13 13 0 019.9 4.2 1 1 0 010 1.4l-1.5 1.5a1 1 0 01-1.2.2l-2-1a1 1 0 01-.7-1v-3A15 15 0 0012 9z"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ INCOMING CALL OVERLAY ============ -->
+  <div id="incoming-call" class="incoming-call hidden">
+    <div class="incoming-call-content">
+      <img id="incoming-call-avatar" class="incoming-call-avatar" src="" alt="" />
+      <div id="incoming-call-name" class="incoming-call-name"></div>
+      <div class="incoming-call-type" id="incoming-call-type">Incoming voice call...</div>
+      <div class="incoming-call-actions">
+        <button id="incoming-decline" class="call-action-btn decline"><svg viewBox="0 0 24 24" width="28" height="28" fill="#fff"><path d="M12 9c-1.6 0-3.1.3-4.5.8v3a1 1 0 01-.7 1l-2 1a1 1 0 01-1.2-.2l-1.5-1.5a1 1 0 010-1.4A13 13 0 0112 8a13 13 0 019.9 4.2 1 1 0 010 1.4l-1.5 1.5a1 1 0 01-1.2.2l-2-1a1 1 0 01-.7-1v-3A15 15 0 0012 9z"/></svg></button>
+        <button id="incoming-accept" class="call-action-btn accept"><svg viewBox="0 0 24 24" width="28" height="28" fill="#fff"><path d="M6.6 10.8a15.5 15.5 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11.4 11.4 0 00.6 3.6 1 1 0 01-.25 1l-2.25 2.2z"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PROFILE PIC VIEWER ============ -->
+  <div id="profile-pic-viewer" class="profile-pic-viewer hidden">
+    <button id="ppv-close" class="icon-btn ppv-close"><svg viewBox="0 0 24 24" width="28" height="28" fill="#fff"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
+    <img id="ppv-image" class="ppv-image" src="" alt="" />
+    <div id="ppv-name" class="ppv-name"></div>
+  </div>
+
+  <!-- ============ CHAT LOCK PIN OVERLAY ============ -->
+  <div id="chat-lock-overlay" class="chat-lock-overlay hidden">
+    <div class="chat-lock-content">
+      <div class="chat-lock-icon" id="chat-lock-icon">🔒</div>
+      <h2 id="chat-lock-title">Enter PIN</h2>
+      <p class="chat-lock-sub" id="chat-lock-subtitle">This chat is locked</p>
+      <div class="chat-lock-dots" id="chat-lock-dots">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <input type="password" id="chat-lock-pin" class="pin-input hidden" maxlength="4" inputmode="numeric" placeholder="••••" />
+      <div id="chat-lock-error" class="chat-lock-error hidden"></div>
+      <div class="chat-lock-numpad" id="chat-lock-numpad"></div>
+      <button id="chat-lock-unlock" class="primary-btn">Confirm</button>
+      <button id="chat-lock-forgot" class="link-btn hidden">Forgot PIN?</button>
+      <button id="chat-lock-cancel" class="link-btn">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ============ GENERIC MODAL CONTAINER ============ -->
+  <div id="generic-modal" class="modal hidden">
+    <div class="modal-content small-modal">
+      <header class="modal-header"><h2 id="generic-modal-title"></h2><button class="icon-btn modal-close"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button></header>
+      <div id="generic-modal-body" class="generic-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ============ CONFIRM / PROMPT MODAL (replaces native alert/prompt/confirm) ============ -->
+  <div id="confirm-modal" class="modal hidden">
+    <div class="modal-content small-modal">
+      <header class="modal-header"><h2 id="confirm-title">Confirm</h2></header>
+      <div class="generic-modal-body">
+        <p id="confirm-message" style="color:var(--text-primary);line-height:1.5;margin-bottom:4px;white-space:pre-wrap"></p>
+        <input type="text" id="confirm-input" class="text-input hidden" style="margin-top:10px" />
+      </div>
+      <div class="modal-footer" style="display:flex;gap:10px">
+        <button id="confirm-cancel" class="link-btn" style="flex:1;padding:12px">Cancel</button>
+        <button id="confirm-ok" class="primary-btn" style="flex:1;margin:0">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ EMOJI PICKER ============ -->
+  <div id="emoji-picker" class="emoji-picker hidden">
+    <div class="emoji-categories">
+      <button class="emoji-cat active" data-cat="smileys">😀</button>
+      <button class="emoji-cat" data-cat="gestures">👍</button>
+      <button class="emoji-cat" data-cat="hearts">❤️</button>
+      <button class="emoji-cat" data-cat="animals">🐶</button>
+      <button class="emoji-cat" data-cat="food">🍔</button>
+      <button class="emoji-cat" data-cat="activity">⚽</button>
+      <button class="emoji-cat" data-cat="objects">💡</button>
+      <button class="emoji-cat" data-cat="symbols">✅</button>
+    </div>
+    <div id="emoji-grid" class="emoji-grid"></div>
+  </div>
+
+  <!-- ============ CONTEXT MENU ============ -->
+  <div id="context-menu" class="context-menu hidden"></div>
+
+  <!-- ============ REACTION PICKER ============ -->
+  <div id="reaction-picker" class="reaction-picker hidden"></div>
+
+  <!-- ============ TOAST CONTAINER ============ -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ============ BOTTOM NAV (mobile) ============ -->
+  <nav id="bottom-nav" class="bottom-nav hidden">
+    <button class="nav-item active" data-tab="chats"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg><span>Chats</span><span id="nav-unread-badge" class="nav-badge hidden"></span></button>
+    <button class="nav-item" data-tab="status"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="9"/></svg><span>Status</span></button>
+    <button class="nav-item" data-tab="calls"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M6.6 10.8a15.5 15.5 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11.4 11.4 0 00.6 3.6 1 1 0 01-.25 1l-2.25 2.2z"/></svg><span>Calls</span></button>
+    <button class="nav-item" data-tab="settings"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm9 4a7 7 0 00-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 00-1.8-1L16.5 2h-4l-.3 2.4a7 7 0 00-1.8 1l-2.4-1-2 3.4 2 1.6a7 7 0 000 2l-2 1.6 2 3.4 2.4-1a7 7 0 001.8 1l.3 2.4h4l.3-2.4a7 7 0 001.8-1l2.4 1 2-3.4-2-1.6a7 7 0 00.1-1z"/></svg><span>Settings</span></button>
+  </nav>
+
+  <!-- ============ CONTACT INFO PANEL (desktop side panel / mobile full page) ============ -->
+  <section id="contact-info" class="page contact-info hidden">
+    <header class="page-header">
+      <button class="icon-btn page-back"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+      <h2>Contact info</h2>
+    </header>
+    <div id="contact-info-body" class="contact-info-body"></div>
+  </section>
+
+  <!-- ============ FAB (new chat) ============ -->
+  <button id="main-fab" class="fab hidden" title="New chat"><svg viewBox="0 0 24 24" width="24" height="24" fill="#fff"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button>
+
+  <!-- ============ STATUS FAB (new status) ============ -->
+  <button id="status-fab" class="fab green hidden" title="New status"><svg viewBox="0 0 24 24" width="24" height="24" fill="#fff"><circle cx="12" cy="12" r="4"/><path d="M19 8h-2l-1-2H8L7 8H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2v-9a2 2 0 00-2-2z" fill="none" stroke="#fff" stroke-width="1.6"/></svg></button>
+
+  <!-- ============ CALL FAB (new call) ============ -->
+  <button id="call-fab" class="fab hidden" title="New call"><svg viewBox="0 0 24 24" width="24" height="24" fill="#fff"><path d="M6.6 10.8a15.5 15.5 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11.4 11.4 0 00.6 3.6 1 1 0 01-.25 1l-2.25 2.2z"/></svg></button>
+
+  <!-- ============ RECORDING BAR (voice note) ============ -->
+  <div id="recording-bar" class="recording-bar hidden">
+    <button id="rec-cancel" class="icon-btn rec-cancel"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
+    <div class="rec-waveform" id="rec-waveform"></div>
+    <div class="rec-time" id="rec-time">0:00</div>
+    <div class="rec-slide-hint">← slide to cancel</div>
+    <button id="rec-send" class="icon-btn rec-send"><svg viewBox="0 0 24 24" width="24" height="24" fill="#fff"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button>
+  </div>
+
+  <!-- Hidden file inputs -->
+  <input type="file" id="image-input" accept="image/*" multiple hidden />
+  <input type="file" id="document-input" hidden />
+  <input type="file" id="audio-input" accept="audio/*" hidden />
+  <input type="file" id="status-photo-input" accept="image/*" hidden />
+  <input type="file" id="camera-input" accept="image/*" capture="environment" hidden />
+
+  <!-- ============ Firebase + App Scripts ============ -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/chat-features.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/status.js"></script>
+  <script src="js/groups.js"></script>
+  <script src="js/group-features.js"></script>
+  <script src="js/calls.js"></script>
+  <script src="js/group-calls.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/privacy.js"></script>
+  <script src="js/app-layout.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

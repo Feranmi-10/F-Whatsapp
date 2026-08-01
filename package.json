@@ -1,0 +1,23 @@
+{
+  "name": "f-whatsapp",
+  "version": "1.0.0",
+  "description": "F-Whatsapp — Full-Stack WhatsApp Clone built with vanilla HTML/CSS/JS, Firebase, Cloudinary",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve .",
+    "start": "node token-server.js",
+    "deploy": "vercel deploy --prod"
+  },
+  "dependencies": {
+    "cloudinary": "^2.4.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "firebase-admin": "^12.6.0",
+    "livekit-server-sdk": "^2.7.0",
+    "node-fetch": "^3.3.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

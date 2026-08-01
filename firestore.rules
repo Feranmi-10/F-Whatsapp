@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // OPEN rules — works for everyone right now (development / testing with friends).
+    // Paste this into Firebase Console -> Firestore -> Rules -> Publish.
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
